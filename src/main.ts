@@ -8,9 +8,24 @@ document.addEventListener("gesturestart", (event) => {
 });
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {
-      // Offline install is best-effort during local development.
-    });
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
+  const register = () => {
+    navigator.serviceWorker
+      .register("./sw.js", { updateViaCache: "none" })
+      .then((registration) => registration.update())
+      .catch(() => {
+        // Offline install is best-effort during local development.
+      });
+  };
+
+  window.addEventListener("load", register);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") register();
   });
 }
