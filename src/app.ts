@@ -540,7 +540,9 @@ function plateCircleRow(
       inventory.perSide
         ? "Bar only"
         : inventory.id === "home-dumbbells"
-          ? `${formatKg(inventory.barKg)} kg handle`
+          ? inventory.barKg > 0
+            ? `${formatKg(inventory.barKg)} kg handle`
+            : "Handle only"
           : inventory.barKg > 0
             ? `${formatKg(inventory.barKg)} kg bar`
             : "Bar only"
@@ -727,7 +729,9 @@ function renderMore(): string {
               <h2>${escapeHtml(inventory.name)}</h2>
               <p class="muted small">${
                 inventory.id === "home-dumbbells"
-                  ? `Handle ${inventory.barKg} kg, plates per end. Pair uses the shared home plates.`
+                  ? inventory.barKg > 0
+                    ? `Handle ${inventory.barKg} kg, plates per end. Pair uses the shared home plates.`
+                    : "Handles have no weight. Plates per end. Pair uses the shared home plates."
                   : inventory.perSide
                     ? "Logged per side of the bar."
                     : inventory.barKg > 0

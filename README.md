@@ -22,7 +22,7 @@ If a new version does not show up, open **More** and tap **Force update**.
 
 The app ships with Group Power. Add other workouts as needed.
 
-Home plates are 8 × 1.25 kg and 4 × 2.5 kg. The home bar is treated as having no weight. Each dumbbell handle is treated as 2 kg until the real handle weight is confirmed.
+Home plates are 8 × 1.25 kg and 4 × 2.5 kg. The home bar and dumbbell handles are treated as having no weight.
 
 ## Develop
 

@@ -30,7 +30,7 @@ export const HOME_BAR_INVENTORY: Inventory = {
 export const HOME_DUMBBELL_INVENTORY: Inventory = {
   id: "home-dumbbells",
   name: "Home dumbbells",
-  barKg: 2,
+  barKg: 0,
   perSide: false,
   plates: [
     { id: "home-db-1-25", label: "1.25", kg: 1.25, maxCount: 2 },

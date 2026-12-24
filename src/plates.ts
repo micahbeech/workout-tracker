@@ -41,7 +41,8 @@ export function formatLoad(inventory: Inventory, load: Load): string {
     return combo ? `${combo} · ${formatKg(load.kg)} kg/side` : "Bar only";
   }
   if (inventory.id === "home-dumbbells") {
-    return combo ? `${formatKg(load.kg)} kg each · ${combo}` : `${formatKg(inventory.barKg)} kg handle`;
+    if (!combo) return inventory.barKg > 0 ? `${formatKg(inventory.barKg)} kg handle` : "Handle only";
+    return `${formatKg(load.kg)} kg each · ${combo}`;
   }
   if (!combo) return inventory.barKg > 0 ? `${formatKg(inventory.barKg)} kg bar` : "Bar only";
   return `${formatKg(load.kg)} kg · ${combo}`;

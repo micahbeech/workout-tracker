@@ -147,9 +147,9 @@ Home training uses one shared plate set:
 Those plates can go on either a single bar or as dumbbells. The app treats those as two equipment options because the load math is different.
 
 - **Home bar:** plates are loaded per side. Each side can use at most 4 × 1.25 kg and 2 × 2.5 kg. The bar has no weight, so total kg is both sides of plates.
-- **Home dumbbells:** plates are loaded per end of each dumbbell. Each end can use at most 2 × 1.25 kg and 1 × 2.5 kg, so a pair cannot exceed the owned plates. Loads are shown as kg each.
+- **Home dumbbells:** plates are loaded per end of each dumbbell. Each end can use at most 2 × 1.25 kg and 1 × 2.5 kg, so a pair cannot exceed the owned plates. Loads are shown as kg each. Handles have no weight, so kg each is both ends of plates.
 
-The home bar has no weight. Dumbbell handle weight was not specified. Until confirmed, each dumbbell handle is 2 kg.
+The home bar and dumbbell handles have no weight.
 
 Recommendations must stay within the owned plate counts.
 
