@@ -1,5 +1,6 @@
-import type { AppData, Exercise } from "./models";
+import type { AppData, Exercise, Load } from "./models";
 import { SCHEMA_VERSION } from "./models";
+import { loadFromPlates } from "./plates";
 import {
   createSeedData,
   GYM_EXERCISES,
@@ -46,11 +47,34 @@ export function migrate(data: AppData): AppData {
     }
   }
   for (const inventory of [HOME_BAR_INVENTORY, HOME_DUMBBELL_INVENTORY]) {
-    if (!data.inventories.some((item) => item.id === inventory.id)) {
-      data.inventories.push(inventory);
+    const index = data.inventories.findIndex((item) => item.id === inventory.id);
+    if (index === -1) data.inventories.push(inventory);
+    else data.inventories[index] = inventory;
+  }
+  refreshHomeBarLoads(data);
+  return data;
+}
+
+function refreshLoad(load: Load): Load {
+  return loadFromPlates(HOME_BAR_INVENTORY, load.plates);
+}
+
+function refreshHomeBarLoads(data: AppData): void {
+  const homeBarWorkoutIds = new Set(
+    data.workouts.filter((workout) => workout.equipmentId === "home-bar").map((workout) => workout.id),
+  );
+  for (const session of data.sessions) {
+    if (!homeBarWorkoutIds.has(session.workoutId)) continue;
+    for (const exercise of session.exercises) {
+      exercise.recommended = refreshLoad(exercise.recommended);
+      exercise.planned = refreshLoad(exercise.planned);
+      if (exercise.actual) exercise.actual = refreshLoad(exercise.actual);
     }
   }
-  return data;
+  for (const [key, load] of Object.entries(data.seedLoads)) {
+    const workoutId = key.split(":")[0];
+    if (homeBarWorkoutIds.has(workoutId)) data.seedLoads[key] = refreshLoad(load);
+  }
 }
 
 function normalizeExercise(exercise: Exercise): Exercise {

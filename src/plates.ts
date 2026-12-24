@@ -43,7 +43,8 @@ export function formatLoad(inventory: Inventory, load: Load): string {
   if (inventory.id === "home-dumbbells") {
     return combo ? `${formatKg(load.kg)} kg each · ${combo}` : `${formatKg(inventory.barKg)} kg handle`;
   }
-  return combo ? `${formatKg(load.kg)} kg · ${combo}` : `${formatKg(inventory.barKg)} kg bar`;
+  if (!combo) return inventory.barKg > 0 ? `${formatKg(inventory.barKg)} kg bar` : "Bar only";
+  return `${formatKg(load.kg)} kg · ${combo}`;
 }
 
 export function plateCircles(inventory: Inventory, load: Load): { label: string; kg: number }[] {

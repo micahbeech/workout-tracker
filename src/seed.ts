@@ -19,7 +19,7 @@ export const GROUP_POWER_INVENTORY: Inventory = {
 export const HOME_BAR_INVENTORY: Inventory = {
   id: "home-bar",
   name: "Home bar",
-  barKg: 10,
+  barKg: 0,
   perSide: false,
   plates: [
     { id: "home-1-25", label: "1.25", kg: 1.25, maxCount: 4 },

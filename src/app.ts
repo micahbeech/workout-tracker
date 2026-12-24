@@ -541,7 +541,9 @@ function plateCircleRow(
         ? "Bar only"
         : inventory.id === "home-dumbbells"
           ? `${formatKg(inventory.barKg)} kg handle`
-          : `${formatKg(inventory.barKg)} kg bar`
+          : inventory.barKg > 0
+            ? `${formatKg(inventory.barKg)} kg bar`
+            : "Bar only"
     }</p>`;
   }
   const weights = inventory.plates.map((plate) => plate.kg);
@@ -728,7 +730,9 @@ function renderMore(): string {
                   ? `Handle ${inventory.barKg} kg, plates per end. Pair uses the shared home plates.`
                   : inventory.perSide
                     ? "Logged per side of the bar."
-                    : `Bar ${inventory.barKg} kg, plates per side.`
+                    : inventory.barKg > 0
+                      ? `Bar ${inventory.barKg} kg, plates per side.`
+                      : "Bar has no weight. Plates per side."
               }</p>
               ${inventory.plates
                 .map(
