@@ -1,6 +1,12 @@
 import type { AppData, Exercise } from "./models";
 import { SCHEMA_VERSION } from "./models";
-import { createSeedData, GYM_EXERCISES, GROUP_POWER_EXERCISE_IDS } from "./seed";
+import {
+  createSeedData,
+  GYM_EXERCISES,
+  GROUP_POWER_EXERCISE_IDS,
+  HOME_BAR_INVENTORY,
+  HOME_DUMBBELL_INVENTORY,
+} from "./seed";
 
 const DB_NAME = "lifts-db";
 const STORE = "app";
@@ -37,6 +43,11 @@ export function migrate(data: AppData): AppData {
   for (const gymExercise of GYM_EXERCISES) {
     if (!data.exercises.some((exercise) => exercise.id === gymExercise.id)) {
       data.exercises.push(gymExercise);
+    }
+  }
+  for (const inventory of [HOME_BAR_INVENTORY, HOME_DUMBBELL_INVENTORY]) {
+    if (!data.inventories.some((item) => item.id === inventory.id)) {
+      data.inventories.push(inventory);
     }
   }
   return data;

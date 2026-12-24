@@ -40,6 +40,9 @@ export function formatLoad(inventory: Inventory, load: Load): string {
   if (inventory.perSide) {
     return combo ? `${combo} · ${formatKg(load.kg)} kg/side` : "Bar only";
   }
+  if (inventory.id === "home-dumbbells") {
+    return combo ? `${formatKg(load.kg)} kg each · ${combo}` : `${formatKg(inventory.barKg)} kg handle`;
+  }
   return combo ? `${formatKg(load.kg)} kg · ${combo}` : `${formatKg(inventory.barKg)} kg bar`;
 }
 
@@ -91,7 +94,7 @@ function enumerateCombos(inventory: Inventory): Combo[] {
       return;
     }
     const plate = plates[index];
-    const maxForPlate = Math.min(remaining, MAX_PLATES_PER_SIDE);
+    const maxForPlate = Math.min(remaining, plate.maxCount ?? MAX_PLATES_PER_SIDE);
     for (let n = maxForPlate; n >= 0; n -= 1) {
       if (n > 0) current[plate.id] = n;
       else delete current[plate.id];
@@ -100,7 +103,11 @@ function enumerateCombos(inventory: Inventory): Combo[] {
     delete current[plate.id];
   }
 
-  walk(0, MAX_PLATES_PER_SIDE, {}, 0, 0);
+  const maxPlates = inventory.plates.reduce(
+    (sum, plate) => sum + (plate.maxCount ?? MAX_PLATES_PER_SIDE),
+    0,
+  );
+  walk(0, Math.min(MAX_PLATES_PER_SIDE, maxPlates), {}, 0, 0);
   return results;
 }
 
@@ -256,7 +263,8 @@ export function stepLoad(inventory: Inventory, current: Load, direction: 1 | -1)
 
 export function adjustPlate(inventory: Inventory, load: Load, plate: Plate, delta: number): Load {
   const next = { ...load.plates };
-  const count = Math.max(0, (next[plate.id] ?? 0) + delta);
+  const maxCount = plate.maxCount ?? Number.POSITIVE_INFINITY;
+  const count = Math.min(maxCount, Math.max(0, (next[plate.id] ?? 0) + delta));
   if (count === 0) delete next[plate.id];
   else next[plate.id] = count;
   return loadFromPlates(inventory, next);

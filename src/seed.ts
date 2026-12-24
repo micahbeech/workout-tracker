@@ -16,6 +16,28 @@ export const GROUP_POWER_INVENTORY: Inventory = {
   ],
 };
 
+export const HOME_BAR_INVENTORY: Inventory = {
+  id: "home-bar",
+  name: "Home bar",
+  barKg: 10,
+  perSide: false,
+  plates: [
+    { id: "home-1-25", label: "1.25", kg: 1.25, maxCount: 4 },
+    { id: "home-2-5", label: "2.5", kg: 2.5, maxCount: 2 },
+  ],
+};
+
+export const HOME_DUMBBELL_INVENTORY: Inventory = {
+  id: "home-dumbbells",
+  name: "Home dumbbells",
+  barKg: 2,
+  perSide: false,
+  plates: [
+    { id: "home-db-1-25", label: "1.25", kg: 1.25, maxCount: 2 },
+    { id: "home-db-2-5", label: "2.5", kg: 2.5, maxCount: 1 },
+  ],
+};
+
 export const GYM_INVENTORY: Inventory = {
   id: "gym",
   name: "Gym",
@@ -81,7 +103,7 @@ export function createSeedData(): AppData {
     exercises: [...GROUP_POWER_EXERCISES, ...GYM_EXERCISES],
     workouts: [GROUP_POWER_WORKOUT],
     sessions: [],
-    inventories: [GROUP_POWER_INVENTORY, GYM_INVENTORY],
+    inventories: [GROUP_POWER_INVENTORY, GYM_INVENTORY, HOME_BAR_INVENTORY, HOME_DUMBBELL_INVENTORY],
     seedLoads: {
       "workout-group-power:ex-warmup": gpLoad({ l: 1, s: 1 }),
       "workout-group-power:ex-legs": gpLoad({ l: 1, s: 3 }),

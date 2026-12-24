@@ -78,7 +78,7 @@ All durable data lives on the phone in IndexedDB:
 - Exercise library
 - Saved workouts
 - Sessions, including recommended loads, adjustments, actual loads, and feedback
-- Plate inventories for Group Power and the regular gym
+- Plate inventories for Group Power, the regular gym, the home bar, and home dumbbells
 - Group Power month-block state
 
 App updates must not clear IndexedDB. Schema changes need a versioned migration so old sessions still open.

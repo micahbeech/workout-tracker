@@ -1,6 +1,6 @@
 export const SCHEMA_VERSION = 1;
 
-export type EquipmentId = "group-power" | "gym";
+export type EquipmentId = "group-power" | "gym" | "home-bar" | "home-dumbbells";
 export type Feedback = "too-easy" | "about-right" | "too-hard";
 export type SessionStatus = "planned" | "completed";
 
@@ -8,6 +8,7 @@ export interface Plate {
   id: string;
   label: string;
   kg: number;
+  maxCount?: number;
 }
 
 export interface Inventory {

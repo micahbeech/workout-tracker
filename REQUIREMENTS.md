@@ -8,10 +8,11 @@ This document captures the product decisions from the planning conversation. Tec
 
 Track barbell and gym training over time, recommend loads for the next session, and make it easy to reuse workout structures.
 
-The app should help with two different training contexts:
+The app should help with these training contexts:
 
 1. **Group Power** at a group fitness class, using studio plates labeled XS / S / M / L / XL.
 2. **Regular gym sessions**, such as heavier, lower-rep lifting, using standard gym plates.
+3. **Home training**, using a limited plate set on either a single bar or as dumbbells.
 
 The phone should stay out of the way during the session. Planning happens before. Feedback happens after.
 
@@ -135,6 +136,22 @@ Group Power XS / S / M / L / XL plates are **not** available in the regular gym.
 Gym sessions must recommend and log loads using **standard gym plate values**. The exact gym inventory is still to be confirmed. A typical kg gym set would be something like 1.25, 2.5, 5, 10, 15, 20, 25 kg, plus the bar weight. Do not assume Group Power plate labels exist there.
 
 Gym logging can use kilograms or pounds, as long as recommendations round to plates the gym actually has.
+
+### Home plates
+
+Home training uses one shared plate set:
+
+- 8 × 1.25 kg plates
+- 4 × 2.5 kg plates
+
+Those plates can go on either a single bar or as dumbbells. The app treats those as two equipment options because the load math is different.
+
+- **Home bar:** plates are loaded per side. Each side can use at most 4 × 1.25 kg and 2 × 2.5 kg. Total kg is the bar plus both sides.
+- **Home dumbbells:** plates are loaded per end of each dumbbell. Each end can use at most 2 × 1.25 kg and 1 × 2.5 kg, so a pair cannot exceed the owned plates. Loads are shown as kg each.
+
+Bar and handle weights were not specified. Until confirmed, the home bar is 10 kg and each dumbbell handle is 2 kg.
+
+Recommendations must stay within the owned plate counts.
 
 ## Group Power specifics
 

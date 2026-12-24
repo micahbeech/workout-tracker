@@ -86,10 +86,9 @@ function startingLoad(
 ): Load {
   if (inventory.perSide) return defaultGymLoad(inventory);
   const exercise = data.exercises.find((item) => item.id === exerciseId);
-  return nearestLoad(
-    inventory,
-    startingKg(exercise?.type ?? "", exercise?.name ?? "", sets, reps),
-  );
+  const barbellKg = startingKg(exercise?.type ?? "", exercise?.name ?? "", sets, reps);
+  const targetKg = inventory.id === "home-dumbbells" ? barbellKg / 2 : barbellKg;
+  return nearestLoad(inventory, targetKg);
 }
 
 function seedLoad(

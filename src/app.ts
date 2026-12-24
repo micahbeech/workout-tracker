@@ -90,6 +90,17 @@ function inventoryFor(workout: Workout): Inventory {
   return inventory;
 }
 
+function equipmentLabel(equipmentId: EquipmentId): string {
+  if (equipmentId === "group-power") return "Group Power plates";
+  if (equipmentId === "home-bar") return "Home bar";
+  if (equipmentId === "home-dumbbells") return "Home dumbbells";
+  return "Gym plates";
+}
+
+function defaultSetsFor(equipmentId: EquipmentId): number {
+  return equipmentId === "group-power" ? 1 : 3;
+}
+
 function sessionById(id: string | null): Session | undefined {
   return data.sessions.find((session) => session.id === id);
 }
@@ -212,7 +223,7 @@ function renderHome(): string {
                 <div>
                   <h2>${escapeHtml(workout.name)}</h2>
                   <p class="muted small">${workout.exercises.length} exercises · ${
-                    workout.equipmentId === "group-power" ? "Group Power plates" : "Gym plates"
+                    equipmentLabel(workout.equipmentId)
                   }${saved ? " · saved" : ""}</p>
                 </div>
               </div>
@@ -287,6 +298,8 @@ function renderBuilder(): string {
         <select data-builder-equipment>
           <option value="group-power" ${builder.equipmentId === "group-power" ? "selected" : ""}>Group Power plates</option>
           <option value="gym" ${builder.equipmentId === "gym" ? "selected" : ""}>Standard gym plates</option>
+          <option value="home-bar" ${builder.equipmentId === "home-bar" ? "selected" : ""}>Home bar</option>
+          <option value="home-dumbbells" ${builder.equipmentId === "home-dumbbells" ? "selected" : ""}>Home dumbbells</option>
         </select>
       </label>
       <label class="row">
@@ -500,10 +513,11 @@ function progressChartHtml(
       }),
     };
   });
-  return progressChart(labels, series, inventory.perSide ? "kg/side" : "kg");
+  return progressChart(labels, series, inventory.perSide ? "kg/side" : inventory.id === "home-dumbbells" ? "kg each" : "kg");
 }
 
 function loadWeightCaption(inventory: Inventory, load: Load): string {
+  if (inventory.id === "home-dumbbells") return `${formatKg(load.kg)} kg each`;
   if (!inventory.perSide) return `${formatKg(load.kg)} kg`;
   return `${formatKg(load.kg)} kg/side · ${formatKg(load.kg * 2)} kg total`;
 }
@@ -522,7 +536,13 @@ function plateCircleRow(
 ): string {
   const circles = plateCircles(inventory, load);
   if (!circles.length) {
-    return `<p>${inventory.perSide ? "Bar only" : `${formatKg(inventory.barKg)} kg bar`}</p>`;
+    return `<p>${
+      inventory.perSide
+        ? "Bar only"
+        : inventory.id === "home-dumbbells"
+          ? `${formatKg(inventory.barKg)} kg handle`
+          : `${formatKg(inventory.barKg)} kg bar`
+    }</p>`;
   }
   const weights = inventory.plates.map((plate) => plate.kg);
   const minKg = Math.min(...weights);
@@ -553,7 +573,7 @@ function stationKitCard(inventory: Inventory, loads: Load[]): string {
   return `
     <div class="card stack">
       <strong>Plates to bring</strong>
-      ${plateCircleRow(inventory, kit, "Per side")}
+      ${plateCircleRow(inventory, kit, inventory.id === "home-dumbbells" ? "Per end" : "Per side")}
     </div>
   `;
 }
@@ -570,7 +590,7 @@ function renderWorkoutDetail(): string {
       <div>
         <h1>${escapeHtml(workout.name)}</h1>
         <p class="muted small">${workout.exercises.length} exercises · ${
-          workout.equipmentId === "group-power" ? "Group Power plates" : "Gym plates"
+          equipmentLabel(workout.equipmentId)
         }${workout.monthlyReset ? " · monthly mix reset" : ""}</p>
       </div>
       <button class="ghost" data-edit-workout="${workout.id}">Edit workout</button>
@@ -702,12 +722,21 @@ function renderMore(): string {
         .map(
           (inventory) => `
             <div class="card stack">
-              <h2>${escapeHtml(inventory.name)} plates</h2>
+              <h2>${escapeHtml(inventory.name)}</h2>
               <p class="muted small">${
-                inventory.perSide ? "Logged per side of the bar." : `Bar ${inventory.barKg} kg, plates per side.`
+                inventory.id === "home-dumbbells"
+                  ? `Handle ${inventory.barKg} kg, plates per end. Pair uses the shared home plates.`
+                  : inventory.perSide
+                    ? "Logged per side of the bar."
+                    : `Bar ${inventory.barKg} kg, plates per side.`
               }</p>
               ${inventory.plates
-                .map((plate) => `<div class="row"><span>${escapeHtml(plate.label)}</span><span>${plate.kg} kg</span></div>`)
+                .map(
+                  (plate) =>
+                    `<div class="row"><span>${escapeHtml(plate.label)}</span><span>${plate.kg} kg${
+                      plate.maxCount ? ` · ${plate.maxCount} per ${inventory.id === "home-dumbbells" ? "end" : "side"}` : ""
+                    }</span></div>`,
+                )
                 .join("")}
             </div>
           `,
@@ -835,7 +864,7 @@ async function onClick(event: Event): Promise<void> {
     return;
   }
   if (target.dataset.addEx && ui.builder) {
-    ui.builder.exercises.push({ exerciseId: target.dataset.addEx, reps: "8", sets: ui.builder.equipmentId === "gym" ? 3 : 1 });
+    ui.builder.exercises.push({ exerciseId: target.dataset.addEx, reps: "8", sets: defaultSetsFor(ui.builder.equipmentId) });
     render();
     return;
   }
@@ -882,7 +911,7 @@ async function onClick(event: Event): Promise<void> {
       ui.builder.exercises.push({
         exerciseId: exercise.id,
         reps: "8",
-        sets: ui.builder.equipmentId === "gym" ? 3 : 1,
+        sets: defaultSetsFor(ui.builder.equipmentId),
       });
       ui.view = "builder";
     } else {
