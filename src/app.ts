@@ -651,10 +651,35 @@ function renderHistoryDetail(): string {
   `;
 }
 
+async function forceUpdate(): Promise<void> {
+  setMessage("Updating…");
+  try {
+    if ("serviceWorker" in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((registration) => registration.update().catch(() => undefined)));
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+    }
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    }
+  } catch {
+    // Reload anyway so a stuck cache cannot block the update.
+  }
+  const url = new URL("./", window.location.href);
+  url.searchParams.set("forceUpdate", String(Date.now()));
+  window.location.replace(url.toString());
+}
+
 function renderMore(): string {
   return `
     <div class="stack">
       <h1>More</h1>
+      <div class="card stack">
+        <h2>Updates</h2>
+        <p class="muted small">Load the latest app files. Workout history stays on this phone.</p>
+        <button class="primary full" data-force-update>Force update</button>
+      </div>
       <div class="card stack">
         <h2>Install on iPhone</h2>
         <p class="muted small">Open this page in Safari, tap Share, then Add to Home Screen. Use that icon so history stays in one place.</p>
@@ -911,6 +936,10 @@ async function onClick(event: Event): Promise<void> {
   }
   if (target.dataset.export !== undefined) {
     downloadBackup(data);
+    return;
+  }
+  if (target.dataset.forceUpdate !== undefined) {
+    await forceUpdate();
   }
 }
 
