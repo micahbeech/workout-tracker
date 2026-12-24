@@ -98,7 +98,8 @@ button {
 .ghost,
 .primary,
 .chip,
-.icon-btn {
+.icon-btn,
+.danger {
   border: 0;
   border-radius: 14px;
 }
@@ -171,6 +172,11 @@ h2 {
   background: transparent;
   color: var(--bad);
   padding: 8px 0;
+}
+
+.danger.full {
+  background: var(--bg-soft);
+  padding: 12px 14px;
 }
 
 .full {

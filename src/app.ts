@@ -170,6 +170,17 @@ async function discardOpenSession(): Promise<void> {
   render();
 }
 
+async function deletePlannedSession(sessionId: string): Promise<void> {
+  const session = sessionById(sessionId);
+  if (!session || session.status !== "planned") return;
+  if (!window.confirm("Delete this saved session?")) return;
+  data.sessions = data.sessions.filter((item) => item.id !== sessionId);
+  ui.sessionId = null;
+  ui.view = "main";
+  ui.tab = "home";
+  await persist();
+}
+
 async function finishSavedSession(sessionId: string): Promise<void> {
   const session = sessionById(sessionId);
   if (!session || session.status !== "planned") return;
@@ -201,9 +212,12 @@ function renderHome(): string {
               </div>
               ${
                 saved
-                  ? `<div class="actions">
-                      <button class="ghost" data-start="${workout.id}">Edit plan</button>
-                      <button class="primary" data-finish-saved="${saved.id}">Finish and rate</button>
+                  ? `<div class="stack">
+                      <div class="actions">
+                        <button class="ghost" data-start="${workout.id}">Edit plan</button>
+                        <button class="primary" data-finish-saved="${saved.id}">Finish and rate</button>
+                      </div>
+                      <button class="danger full" data-delete-session="${saved.id}">Delete session</button>
                     </div>`
                   : `<button class="primary full" data-start="${workout.id}">Start session</button>`
               }
@@ -373,6 +387,7 @@ function renderSession(): string {
         <button class="ghost" data-reset-session>Reset</button>
         <button class="primary" data-save-session>Save session</button>
       </div>
+      ${session.status === "planned" ? `<button class="danger full" data-delete-session="${session.id}">Delete session</button>` : ""}
     </div>
   `;
 }
@@ -761,6 +776,10 @@ async function onClick(event: Event): Promise<void> {
   }
   if (target.dataset.finishSaved) {
     await finishSavedSession(target.dataset.finishSaved);
+    return;
+  }
+  if (target.dataset.deleteSession) {
+    await deletePlannedSession(target.dataset.deleteSession);
     return;
   }
   if (target.dataset.newWorkout !== undefined) {
