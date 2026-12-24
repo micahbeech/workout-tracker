@@ -147,9 +147,15 @@ async function createSession(workout: Workout): Promise<void> {
 
 function resetOpenSession(): void {
   const session = sessionById(ui.sessionId);
-  if (!session) return;
+  const workout = session ? workoutById(session.workoutId) : undefined;
+  if (!session || !workout) return;
+  const fresh = recommendForWorkout(data, workout, session.date);
   for (const item of session.exercises) {
-    item.planned = cloneLoad(item.recommended);
+    const next = fresh.exercises.find((exercise) => exercise.exerciseId === item.exerciseId);
+    if (!next) continue;
+    item.recommended = cloneLoad(next.recommended);
+    item.planned = cloneLoad(next.planned);
+    item.reason = next.reason;
   }
   render();
 }

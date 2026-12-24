@@ -8,7 +8,7 @@ import type {
   Workout,
 } from "./models";
 import { daysBetween, monthKey, todayIso } from "./ids";
-import { cloneLoad, defaultGymLoad, loadsEqual, packLoads, stepLoad } from "./plates";
+import { cloneLoad, defaultGymLoad, loadsEqual, nearestLoad, packLoads, stepLoad } from "./plates";
 
 const INCREASE_AFTER = 3;
 const MAX_INCREASES = 2;
@@ -31,7 +31,12 @@ function historyFor(
   exerciseId: string,
 ): HistoryEntry[] {
   return data.sessions
-    .filter((session) => session.workoutId === workout.id && session.status === "completed")
+    .filter((session) => {
+      if (session.status !== "completed") return false;
+      if (workout.equipmentId === "group-power") return session.workoutId === workout.id;
+      const sessionWorkout = data.workouts.find((item) => item.id === session.workoutId);
+      return sessionWorkout?.equipmentId === workout.equipmentId;
+    })
     .flatMap((session) =>
       session.exercises
         .filter((exercise) => exercise.exerciseId === exerciseId)
@@ -45,8 +50,64 @@ function historyFor(
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-function seedLoad(data: AppData, workout: Workout, exerciseId: string, inventory: Inventory): Load {
-  return data.seedLoads[`${workout.id}:${exerciseId}`] ?? defaultGymLoad(inventory);
+function parseReps(reps: string): number {
+  const match = reps.match(/\d+/);
+  return match ? Number(match[0]) : 5;
+}
+
+function startingKg(exerciseType: string, exerciseName: string, sets: number, reps: string): number {
+  const text = `${exerciseType} ${exerciseName}`.toLowerCase();
+  let base = 40;
+  if (text.includes("deadlift")) base = 80;
+  else if (text.includes("squat")) base = 60;
+  else if (text.includes("bench") || text.includes("chest")) base = 50;
+  else if (text.includes("row")) base = 50;
+  else if (text.includes("overhead") || text.includes("shoulder") || text.includes("ohp")) base = 35;
+  else if (text.includes("curl")) base = 25;
+  else if (text.includes("lunge")) base = 40;
+  else if (text.includes("tricep")) base = 25;
+
+  const repCount = parseReps(reps);
+  let factor = 0.65;
+  if (repCount <= 3) factor = 1.1;
+  else if (repCount <= 5) factor = 1;
+  else if (repCount <= 8) factor = 0.85;
+  else if (repCount <= 12) factor = 0.75;
+  if (sets >= 5) factor *= 0.95;
+  return base * factor;
+}
+
+function startingLoad(
+  data: AppData,
+  inventory: Inventory,
+  exerciseId: string,
+  sets: number,
+  reps: string,
+): Load {
+  if (inventory.perSide) return defaultGymLoad(inventory);
+  const exercise = data.exercises.find((item) => item.id === exerciseId);
+  return nearestLoad(
+    inventory,
+    startingKg(exercise?.type ?? "", exercise?.name ?? "", sets, reps),
+  );
+}
+
+function seedLoad(
+  data: AppData,
+  workout: Workout,
+  exerciseId: string,
+  inventory: Inventory,
+  sets: number,
+  reps: string,
+): Load {
+  return (
+    data.seedLoads[`${workout.id}:${exerciseId}`] ??
+    startingLoad(data, inventory, exerciseId, sets, reps)
+  );
+}
+
+function isUntrainedBarLoad(load: Load, inventory: Inventory): boolean {
+  return !inventory.perSide && load.kg <= inventory.barKg + 0.001;
 }
 
 function consecutiveAtLoad(entries: HistoryEntry[], load: Load): HistoryEntry[] {
@@ -79,10 +140,18 @@ export function recommendForWorkout(data: AppData, workout: Workout, date = toda
       ? history.filter((entry) => entry.monthKey === currentMonth)
       : history;
     const last = history.at(-1);
-    const baseline = last?.load ?? seedLoad(data, workout, item.exerciseId, inventory);
+    const estimated = seedLoad(data, workout, item.exerciseId, inventory, item.sets, item.reps);
+    const useEstimate =
+      !last ||
+      (isUntrainedBarLoad(last.load, inventory) &&
+        estimated.kg > last.load.kg + 0.001 &&
+        last.feedback !== "too-hard");
+    const baseline = useEstimate ? estimated : last.load;
 
     let planned = cloneLoad(baseline);
-    let reason = last ? "Holding the last load." : "Starting from the saved baseline.";
+    let reason = last && !useEstimate
+      ? "Holding the last load."
+      : `Starting estimate for this exercise at ${item.sets} × ${item.reps}.`;
 
     if (newMonthMix) {
       reason = "New month: exercise mix changed, so hold last month's load.";
